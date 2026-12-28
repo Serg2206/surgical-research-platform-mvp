@@ -12,9 +12,9 @@ import { renderMarkdown } from '@/lib/markdown'
 import { generateJournalMeta, generateArticleJsonLd } from '@/lib/seo'
 
 interface JournalPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 // ─── Static generation ───────────────────────────────────────
@@ -25,7 +25,8 @@ export async function generateStaticParams() {
 
 // ─── SEO metadata (Open Graph, Twitter, canonical) ───────────
 export async function generateMetadata({ params }: JournalPageProps): Promise<Metadata> {
-  const article = getJournalArticle(params.slug)
+  const { slug } = await params
+  const article = getJournalArticle(slug)
 
   if (!article) {
     return {
@@ -48,8 +49,9 @@ export async function generateMetadata({ params }: JournalPageProps): Promise<Me
 }
 
 // ─── Page component ─────────────────────────────────────────
-export default function JournalArticlePage({ params }: JournalPageProps) {
-  const article = getJournalArticle(params.slug)
+export default async function JournalArticlePage({ params }: JournalPageProps) {
+  const { slug } = await params
+  const article = getJournalArticle(slug)
 
   if (!article) {
     notFound()
