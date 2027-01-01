@@ -14,9 +14,9 @@ import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import { resolveCourseSlug } from '@/lib/slugs'
 
 interface CoursePageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 const courseInclude = {
@@ -69,7 +69,8 @@ async function getCourseByRouteSlug(slug: string) {
 }
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
-  const course = await getCourseByRouteSlug(params.slug)
+  const { slug } = await params
+  const course = await getCourseByRouteSlug(slug)
 
   if (!course || !course.published) {
     return {
@@ -114,7 +115,8 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
 }
 
 export default async function CoursePage({ params }: CoursePageProps) {
-  const course = await getCourseByRouteSlug(params.slug)
+  const { slug } = await params
+  const course = await getCourseByRouteSlug(slug)
 
   if (!course || !course.published) {
     notFound()

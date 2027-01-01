@@ -47,12 +47,13 @@ interface SearchParams {
 export default async function CoursesPage({ 
   searchParams 
 }: { 
-  searchParams: SearchParams 
+  searchParams: Promise<SearchParams>
 }) {
-  const search = searchParams?.search || ''
-  const category = searchParams?.category || ''
-  const difficulty = searchParams?.difficulty || ''
-  const page = parseInt(searchParams?.page || '1')
+  const sp: SearchParams = (await searchParams) ?? {}
+  const search = sp.search || ''
+  const category = sp.category || ''
+  const difficulty = sp.difficulty || ''
+  const page = parseInt(sp.page || '1')
   const limit = 12
 
   // Build where clause
